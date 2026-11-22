@@ -41,7 +41,7 @@ c = W.sanitizeCfg({ langs: ["zzz"], levels: [], onlyPending: "sim", custom: ["js
 // trilhas
 ok("nextInLang(html) é o 1º passo", T.nextInLang("html", none) === "html-titulos");
 ok("nextAfter segue a ordem da trilha", T.nextAfter("html-titulos", none) === "html-paragrafos");
-ok("nextAfter pula o que já foi feito", T.nextAfter("html-titulos", { "html-paragrafos": "x" }) === "html-enfase");
+ok("nextAfter pula o que já foi feito", T.nextAfter("html-titulos", { "html-paragrafos": "x" }) === "html-entidades");
 ok("nextAfter no fim da trilha volta ao pendente da própria trilha", T.nextAfter("html-esqueleto", { "html-titulos": "x" }) === "html-paragrafos");
 const htmlDone = Object.fromEntries(T.tracksOf("html").flatMap((t) => t.ids).map((x) => [x, "x"])); ok("nextInLang(html) todo feito = null", T.nextInLang("html", htmlDone) === null);
 ok("trackProgress conta e acha o próximo", (() => { const t = T.tracksOf("js").find((x) => x.id === "js-basico")!; const p = T.trackProgress(t, { "js-ola": "x" }); return p.done === 1 && p.total === 5 && p.next === "js-soma" && !p.complete; })());

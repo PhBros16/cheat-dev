@@ -31,11 +31,11 @@ export const xpOf = (p: Prog) => Object.keys(p.solved).reduce((n, id) => n + (CH
 
 export const RANKS = [
   { min: 0, name: "Aprendiz", emoji: "🌱" },
-  { min: 150, name: "Construtor", emoji: "🔨" },
-  { min: 500, name: "Desenvolvedor", emoji: "⚙️" },
-  { min: 1200, name: "Pleno", emoji: "🚀" },
-  { min: 2400, name: "Sênior", emoji: "👑" },
-  { min: 3600, name: "Mestre", emoji: "🏆" }, // o total de XP dos desafios é 3905: dá para chegar lá resolvendo quase tudo
+  { min: 250, name: "Construtor", emoji: "🔨" },
+  { min: 800, name: "Desenvolvedor", emoji: "⚙️" },
+  { min: 1900, name: "Pleno", emoji: "🚀" },
+  { min: 3850, name: "Sênior", emoji: "👑" },
+  { min: 5800, name: "Mestre", emoji: "🏆" }, // o total de XP dos desafios é 6275 (Mestre ≈ 92%): dá para chegar lá resolvendo quase tudo. Recalcule ao mudar o número de desafios
 ];
 
 export function rankOf(xp: number) {

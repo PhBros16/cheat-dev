@@ -40,6 +40,14 @@ for (const c of CHALLENGES as any[]) {
 for (const t of TRACKS) { // dentro da trilha o nível não deve despencar (aviso)
   let max = -1; for (const id of t.ids) { const c = byId.get(id); if (!c) continue; const l = LV.indexOf(c.level); if (l < max - 1) warn.push(`${t.id}: ${id} (${c.level}) vem depois de nível bem mais alto`); max = Math.max(max, l); }
 }
+// A patente mais alta precisa ser alcançável: entre 85% e 95% do XP total (bug nº 27 do histórico)
+{
+  const { RANKS } = await import("@/lib/hubStore"); const { LEVEL_XP } = await import("@/content/challenges");
+  const total = CHALLENGES.reduce((s: number, c: any) => s + LEVEL_XP[c.level as keyof typeof LEVEL_XP], 0);
+  const top = RANKS[RANKS.length - 1]; const pct = (top.min / total) * 100;
+  if (pct < 85 || pct > 95) bad.push(`patente ${top.name} exige ${top.min} XP = ${pct.toFixed(1)}% do total (${total}); deve ficar entre 85% e 95%. Recalcule RANKS em hubStore.ts`);
+  const mins = RANKS.map((r: any) => r.min); if (mins.some((m: number, i: number) => i > 0 && m <= mins[i - 1])) bad.push("RANKS fora de ordem crescente");
+}
 const n = (l: string) => CHALLENGES.filter((c: any) => c.lang === l).length;
 console.log(`desafios: ${CHALLENGES.length} (HTML ${n("html")} · CSS ${n("css")} · JS ${n("js")} · SQL ${n("sql")}) | trilhas: ${TRACKS.length} | com mini-aula: ${(CHALLENGES as any[]).filter((c) => c.learn).length}`);
 for (const w of warn) console.log("aviso:", w);

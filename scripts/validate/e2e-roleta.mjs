@@ -72,7 +72,8 @@ ok(`visão por trilhas: HTML com ${INV.trilhasPorLang.html} trilhas`, new RegExp
 await page.evaluate(() => document.querySelector('button[aria-label="Continuar a trilha Primeiros passos"]')?.click()); await sleep(1500);
 const t1 = await page.evaluate(() => document.querySelector("#area-do-desafio h2, #area-do-desafio h3")?.textContent || "");
 ok("'Continuar' abre o 1º passo da trilha (Títulos na ordem certa)", t1 === "Títulos na ordem certa", t1);
-ok("mostra 'passo 1 de 6'", /Primeiros passos · passo 1 de 6/.test(await text()), (await text()).match(/passo \d+ de \d+/)?.[0]);
+const mPasso = (await text()).match(/Primeiros passos · passo 1 de (\d+)/); const NPASSOS = mPasso ? mPasso[1] : "?"; // o total vem da tela: cresce a cada lote
+ok("mostra 'passo 1 de N' (N ≥ 6)", !!mPasso && +NPASSOS >= 6, (await text()).match(/passo \d+ de \d+/)?.[0]);
 await click("HTML", "[role=tab]"); // aba HTML da lista? (garante que a página reage)
 await go(); await page.evaluate(() => document.querySelector('button[aria-label="Continuar a trilha Primeiros passos"]')?.click()); await sleep(1500);
 await setCm(sol["html-titulos"].html); await click("Rodar testes");
@@ -83,7 +84,7 @@ await sleep(1500);
 const t2 = await page.evaluate(() => document.querySelector("#area-do-desafio h2, #area-do-desafio h3")?.textContent || "");
 ok("'Próximo passo →' abre o passo 2 (Parágrafos e quebras de linha)", t2 === "Parágrafos e quebras de linha", t2);
 await go();
-ok("o progresso da trilha mostra 1/6 e o 'próximo' avança", /1\/6/.test(await text()) && await page.evaluate(() => /próximo/.test(document.querySelector("#lista-de-desafios")?.innerText || "")));
+ok("o progresso da trilha mostra 1/N e o 'próximo' avança", new RegExp("1\\/" + NPASSOS + "(?!\\d)").test(await text()) && await page.evaluate(() => /próximo/.test(document.querySelector("#lista-de-desafios")?.innerText || "")));
 
 // níveis e abas
 await click("Por nível"); await sleep(300);
