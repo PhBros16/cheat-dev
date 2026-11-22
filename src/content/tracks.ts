@@ -6,17 +6,19 @@ export type Track = { id: string; lang: Lang; title: string; desc: string; ids: 
 export const TRACKS: Track[] = [
   /* ============================== HTML ============================== */
   { id: "html-comecando", lang: "html", title: "Primeiros passos", desc: "Títulos, texto, links, listas e o esqueleto de uma página.",
-    ids: ["html-titulos", "html-paragrafos", "html-enfase", "html-links", "html-listas", "html-esqueleto"] },
+    ids: ["html-titulos", "html-paragrafos", "html-entidades", "html-enfase", "html-citacao-abbr", "html-links", "html-nav-menu", "html-listas", "html-botao-vs-link", "html-esqueleto"] },
   { id: "html-estrutura", lang: "html", title: "Estrutura e semântica", desc: "Tags com significado: header, main, section, figure e mais.",
-    ids: ["html-semantica", "html-secoes", "html-figure", "html-detalhes"] },
+    ids: ["html-semantica", "html-secoes", "html-time-address-mark", "html-figure", "html-data-attr", "html-detalhes", "html-head-completo"] },
   { id: "html-dados", lang: "html", title: "Tabelas e listas", desc: "Organize dados em tabelas e menus aninhados.",
-    ids: ["html-tabela-basica", "html-tabela", "html-lista-aninhada"] },
+    ids: ["html-tabela-basica", "html-tabela-span", "html-tabela-caption-scope", "html-tabela", "html-lista-aninhada"] },
   { id: "html-formularios", lang: "html", title: "Formulários", desc: "Campos, rótulos, escolhas e validação nativa.",
-    ids: ["html-form-basico", "html-select-textarea", "html-radio-check", "html-form", "html-validacao"] },
+    ids: ["html-form-basico", "html-select-textarea", "html-radio-check", "html-input-tipos", "html-form", "html-validacao", "html-datalist-output"] },
   { id: "html-midia", lang: "html", title: "Imagens, áudio e vídeo", desc: "Mídia bem feita: acessível e responsiva.",
-    ids: ["html-img", "html-video-audio", "html-picture"] },
+    ids: ["html-img", "html-video-audio", "html-picture", "html-iframe"] },
   { id: "html-qualidade", lang: "html", title: "Acessibilidade e SEO", desc: "Páginas que todos conseguem usar e que os buscadores entendem.",
     ids: ["html-headings", "html-aria", "html-a11y", "html-seo"] },
+  { id: "html-projeto-perfil", lang: "html", title: "Projeto: página de perfil", desc: "Monte uma página de perfil em 5 passos que se constroem: esqueleto, seções, tabela, formulário e acessibilidade com SEO.",
+    ids: ["html-proj-1", "html-proj-2", "html-proj-3", "html-proj-4", "html-proj-5"] },
   { id: "html-projeto", lang: "html", title: "Projeto final", desc: "Junte tudo numa página completa.", ids: ["html-completa"] },
 
   /* ============================== CSS ============================== */
