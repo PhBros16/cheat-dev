@@ -4,7 +4,7 @@
 
 ---
 
-## 0. LEIA PRIMEIRO — manual de passagem e de trabalho (atualizado em 29/10/2026)
+## 0. LEIA PRIMEIRO — manual de passagem e de trabalho (atualizado em 22/11/2026)
 
 > **Este documento é o ÚNICO contexto de uma conversa nova.** As conversas anteriores são apagadas de propósito (gastam muitos tokens). Leia a seção 0 inteira antes de agir. Se algo nas outras seções contradisser a seção 0, **vale a seção 0**. As seções 1 a 14 são a referência técnica detalhada.
 
@@ -13,7 +13,7 @@
 2. **O que já existe** (números reais em "Totais", mais abaixo; confira sempre com `inventory.mts`): 503 comandos, 156 desafios em 28 trilhas (todos com mini-aula), Lab (editor ao vivo com simulador de telas), SQL Lab (SQLite e PostgreSQL no navegador), Essencial, receitas, guias, comparativos, snippets, templates, atalhos do VS Code, favoritos, PWA.
 3. **Tema e acessibilidade já revisados** em todo o site (escuro original + claro cinza-azulado + acento índigo; contraste AA medido em estados interativos).
 4. **Página Desafios já foi turbinada** (trilhas, roleta configurável, mini-aulas, soluções alternativas, backup de dados). Ela é o **modelo** de como queremos revisar as outras páginas.
-5. **Etapa em andamento: Etapa 1 (catálogo "completão" de desafios)**. Lote 1 (SQL) está **publicado**. **O próximo passo imediato é o Lote 2 (CSS)**, seção 0.9.
+5. **Etapa 1 (catálogo "completão" de desafios) está CONCLUÍDA** (lotes 1 a 4 publicados, 225 desafios em 33 trilhas, patentes recalculadas). **O próximo passo é a Etapa 2 (conta, login e banco)**, que depende de decisões do dono (custo do projeto Supabase, ver 0.10).
 6. **Depois:** Etapa 2 (conta, login e banco), Etapa 3 (revisar as demais páginas, uma por vez, começando pelo Lab), Etapa 4 (LinkedIn, conduzida pelo dono).
 7. **Hoje os dados do usuário ficam só no navegador** (sem conta nem servidor). A Etapa 2 muda isso, sempre com login **opcional**.
 8. **Método:** uma página (ou um lote) por vez, em passos pequenos, com testes, **commit e push ao fim de cada lote**, relatório curto e honesto.
@@ -127,7 +127,7 @@ Regra: **uma página por vez**, na ordem abaixo, cada uma com a "Definição de 
 | # | Página (rota) | Estado em 29/10/2026 | O que falta / observações |
 |---|---|---|---|
 | 1 | **Navegação e tema** (menu lateral, barra do topo, claro/escuro) | **Feito** (09 a 11/10) | Sobras: emojis nas abas do Essencial e nos títulos de página (trocar por ícones SVG como na sidebar); a barra do topo não tem SQL Lab nem Geradores |
-| 2 | **Desafios** (`/desafios`) | **Revisado e turbinado** (trilhas, roleta, mini-aulas, alternativas, backup) | Etapa 1: lotes 2 a 4 (0.9); recalcular patentes ao fim |
+| 2 | **Desafios** (`/desafios`) | **Revisado e turbinado** (trilhas, roleta, mini-aulas, alternativas, backup) | Etapa 1 concluída (225 desafios; patentes recalculadas em 22/11); revisão de cores e de estados já feita |
 | 3 | **Lab** (`/lab`) | **PRÓXIMA** | Revisão padrão + backlog "Lab" (seção 13b). Já existem `e2e-lab.mjs` e a etapa `lab` do `a11y-states`. Atenção ao celular (editor), ao console e ao multi-tela. **O Post 3 do LinkedIn depende desta página** |
 | 4 | **SQL Lab** (`/sql-lab`) | Só cores e estados revisados | Revisão padrão; **criar `e2e-sqllab.mjs`** (hoje só o roteiro de estados toca nele); painel de dialetos e exercícios (18) e CSV; backlog "SQL e bancos" |
 | 5 | **Geradores de CSS** (`/geradores`) | Overflow no celular corrigido (6 abas) | Revisão padrão; **sem e2e** (criar); copiar CSS; possíveis geradores novos |
@@ -141,7 +141,7 @@ Regra: **uma página por vez**, na ordem abaixo, cada uma com a "Definição de 
 | 13 | **PWA e instalação**, **404** | Não revisados | Testar invalidação de cache do service worker após deploy; fluxo de instalar e desinstalar |
 
 ### 0.9 Etapa 1 — Catálogo "completão" de Desafios (do zero ao avançado, tipo Coddy)
-**Meta: ~225 desafios (+92).** O lote 1 (SQL) está **publicado**. Os lotes 2, 3 e 4 estão **especificados item a item** abaixo para não perder tempo desenhando.
+**Meta: ~225 desafios (+92). CONCLUÍDA em 22/11/2026**: os lotes 1 (SQL), 2 (CSS), 3 (JS) e 4 (HTML) estão publicados; as especificações abaixo ficam como registro do que foi feito.
 
 **Progresso (gerado automaticamente por `npx tsx scripts/validate/inventory.mts --fix`; não edite à mão):**
 
@@ -487,6 +487,11 @@ Tudo (progresso dos Desafios, Essencial, favoritos, projetos do Lab e do SQL Lab
 29. **Componente com `key` dentro de `{cond && <X key=.../>}` pode NÃO remontar** ao trocar de desafio: a mini-aula antiga ficava no DOM e a nova aparecia embaixo (duas caixas). A correção foi dar `key={sel.id}` ao contêiner do corpo inteiro. Sempre teste a troca A→B (e se a referência ao nó antigo ficou desconectada), não só o primeiro estado.
 30. **O ambiente de desenvolvimento pode ser reiniciado** (repositório e `/tmp` somem). Só o que está no GitHub sobrevive: commite a cada etapa concluída; a pasta `/tmp/val` (puppeteer, soluções exportadas) é refeita com `npm i puppeteer-core @sparticuz/chromium` e `npx tsx scripts/validate/challenges.mts`.
 31. **Números escritos à mão envelhecem** (o "58 desafios" ficou em 3 arquivos quando o catálogo passou de 133). Nunca digite contagens de cabeça: rode `npx tsx scripts/validate/inventory.mts --check` e copie dele. Cuidado ao "corrigir" um número que o `--check` acusar: confira a definição antes (o "43 estilos" estava certo; o erro era do inventário).
+32. **O harness injeta `<meta name="viewport">` e `<meta charset>` em todo documento HTML**: um teste que só confere essas metas passa no código inicial. Junte-as a algo que o aluno precisa escrever (ex.: o `title`). Regra geral do doc: o código inicial deve passar 0 testes; confira com `challenges-run.mjs` (coluna "inicial 0/N").
+33. **Teste adversarial com `const` quebra por SyntaxError**: o código inicial JS declara `function nome`, e um `const nome = ...` injetado depois dá "already declared", então a resposta errada nem roda e parece "rejeitada". Use atribuição (`nome = ...`) ou `function`.
+34. **`cut -c` e `rev` quebram acentos** (UTF-8 cortado ao meio ou o comando trava). Para olhar trechos de arquivos em português use Python.
+35. **Testes de roleta/e2e não devem fixar tamanho nem ordem de trilha**: cada lote muda isso (ex.: `html-comecando` foi de 6 para 10 passos). `e2e-roleta.mjs` agora lê o N da tela.
+36. **`inventory --fix` também mexe no README** (só os contadores). É esperado; confira o diff antes de commitar.
 
 ## 12. Chaves do `localStorage`
 
@@ -568,6 +573,7 @@ Resumo por fase (os commits têm o detalhe; `git log --oneline`):
 | 12 a 15/10 | **Desafios turbinados**: 58 → 133 desafios (75 novos, todos com mini-aula e validados) em **27 trilhas** do zero ao avançado; roleta configurável (linguagens, níveis, só pendentes e seleção um a um; fatias de desafios individuais); visão por trilhas com Continuar/Próximo passo; 3 conquistas novas; patente Mestre alcançável; 3 validadores novos (integridade, roleta, e2e da roleta) |
 | 16/10 | **Qualidade dos Desafios**: mini-aulas nos 58 originais (133/133); renderizador de mini-aulas corrigido (negrito com código mostrava crases); 94 soluções alternativas corretas validadas; **backup** exportar/importar dos dados do usuário; ligação trilha ↔ guia/receita (bloco "Pratique" e chips "Estude também"); corrigida a mini-aula que duplicava ao trocar de desafio |
 | 17 a 29/10 | **Etapa 1, lote 1 (SQL +23)**: 18 lacunas e projeto guiado "relatório de vendas" (5 passos); validador de alternativas de SQL (`sql-alts.mts`); `inventory.mts --fix`/`--check` mantém números dos documentos; e2e leem contagens do inventário. **O dono adicionou licença MIT e reescreveu o README (29/10)**; o rebase preservou ambos. Doc mestre reescrito como manual de passagem (seção 0) |
+| 22/11 | **Etapa 1 concluída (lotes 2 a 4)**: CSS +27 (55), JS +25 (70), HTML +17 (43) = 225 desafios em 33 trilhas; trilhas novas `css-seletores`, `css-projeto-landing`, `js-funcoes`, `js-projeto-tarefas` e `html-projeto-perfil` (3 projetos em 5 passos que se constroem); todos com mini-aula e 2 alternativas; testes validados também contra respostas erradas plausíveis (≈290 casos, nenhum aceito por engano). **Patentes recalculadas** (total 6275 XP; Mestre 5800) com checagem no `integrity.mts`; `wheel.mts` e `e2e-roleta.mjs` não fixam mais a ordem nem o tamanho das trilhas |
 
 Totais: 68 commits · 503 comandos · 225 desafios · 65 snippets · 11 templates (43 estilos) · 18 comparativos · 13 receitas · 6 guias · 53 passos Essenciais.
 
