@@ -8,7 +8,8 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
 export type Backup = { app: string; version: number; exportedAt: string; data: Record<string, string> };
 
-const isUserKey = (k: string) => (k.startsWith(PREFIX) && !SKIP.has(k)) || k === "theme";
+/** `cheatdev:sync:*` é controle da sincronização (e cópias de conflito): fica fora do backup. */
+const isUserKey = (k: string) => (k.startsWith(PREFIX) && !SKIP.has(k) && !k.startsWith("cheatdev:sync:")) || k === "theme";
 
 export function buildBackup(storage: Pick<Storage, "length" | "key" | "getItem">, now = new Date()): Backup {
   const data: Record<string, string> = {};
