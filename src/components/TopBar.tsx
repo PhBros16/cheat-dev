@@ -3,6 +3,7 @@
 import Link from "next/link";
 import SearchBox from "@/components/SearchBox";
 import ThemeToggle from "@/components/ThemeToggle";
+import AccountButton from "@/components/account/AccountButton";
 import { setNavOpen, useNavOpen } from "@/lib/store";
 
 const LINKS = [
@@ -53,6 +54,7 @@ export default function TopBar() {
           <SearchBox variant="compact" />
         </div>
 
+        <AccountButton />
         <ThemeToggle />
       </div>
     </header>

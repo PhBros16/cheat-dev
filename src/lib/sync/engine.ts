@@ -15,6 +15,7 @@ export interface RemoteStore {
 export type SyncStatus = "disabled" | "idle" | "syncing" | "offline" | "error" | "blocked";
 export type Report = { ok: boolean; skipped?: "disabled" | "blocked"; wrote: string[]; pushed: string[]; notes: Record<string, Note>; conflicts: string[]; error?: string };
 
+export type Summary = { solved: number; favs: number; essencial: number };
 export const META_KEY = "cheatdev:sync:meta";
 export const CONFLICT_PREFIX = "cheatdev:sync:conflict:";
 type KeyMeta = { base: string | null; changedAt: number | null };
@@ -29,6 +30,8 @@ export type Options = {
   isOnline?: () => boolean;
   /** chamado depois de gravar chaves no aparelho (para a interface reler o estado) */
   onLocalChange?: (keys: string[]) => void;
+  /** chamado ao fim de cada rodada (com ou sem erro): a interface mostra conflitos e o estado */
+  onReport?: (r: Report) => void;
   debounceMs?: number;
   backoffMs?: number[];
   maxAutoRetries?: number;
@@ -39,7 +42,7 @@ const safeGet = (s: StorageLike, k: string) => { try { return s.getItem(k); } ca
 function safeCanon(raw: string | null): string | null { if (raw === null) return null; try { return canon(JSON.parse(raw)); } catch { return "\u0000corrupt"; } }
 
 export class SyncEngine {
-  private o: Required<Omit<Options, "onLocalChange">> & Pick<Options, "onLocalChange">;
+  private o: Required<Omit<Options, "onLocalChange" | "onReport">> & Pick<Options, "onLocalChange" | "onReport">;
   private status: SyncStatus = "disabled";
   private userId: string | null = null;
   private meta: Meta = emptyMeta();
@@ -110,6 +113,18 @@ export class SyncEngine {
     this.set("idle");
   }
 
+  /** Segura a sincronização enquanto a pessoa decide algo (ex.: importar o progresso deste navegador). Nada é lido nem enviado. */
+  hold() { if (this.status === "idle") this.set("blocked"); }
+  release() { if (this.status === "blocked" && this.userId) this.set("idle"); }
+
+  /** 'Usar só os dados da conta': apaga o que é sincronizável neste aparelho e recomeça do zero (a próxima rodada traz tudo do servidor). */
+  discardLocal() {
+    for (const k of Object.keys(SYNC_KEYS)) { try { this.o.storage.removeItem(k); } catch { /* ignora */ } }
+    this.meta = emptyMeta(this.userId);
+    this.saveMeta();
+    this.o.onLocalChange?.(Object.keys(SYNC_KEYS));
+  }
+
   /** Ao sair da conta. `clearLocal` apaga os dados deste aparelho (recomendado em computador compartilhado). */
   unbind(opts: { clearLocal?: boolean } = {}) {
     this.stop();
@@ -145,7 +160,7 @@ export class SyncEngine {
   }
 
   /** O que a conta e este aparelho têm (sem alterar nada): alimenta o diálogo do primeiro login. */
-  async inspect() {
+  async inspect(): Promise<{ local: Summary; remote: Summary }> {
     const rows = await this.o.remote.pull();
     const count = (key: string, v: unknown) => {
       if (key === "cheatdev:hub:v1") return v && typeof v === "object" ? Object.keys((v as { solved?: object }).solved ?? {}).length : 0;
@@ -199,6 +214,7 @@ export class SyncEngine {
       this.attempts = 0;
       this.set("idle");
       if (report.wrote.length) this.o.onLocalChange?.(report.wrote);
+      this.o.onReport?.(report);
     } catch (e) {
       report.ok = false;
       report.error = e instanceof Error ? e.message : String(e);
@@ -206,6 +222,7 @@ export class SyncEngine {
       const offline = !this.o.isOnline() || e instanceof TypeError || /failed to fetch|network|offline/i.test(report.error);
       this.set(offline ? "offline" : "error", report.error);
       if (!fatal) this.scheduleRetry(); // erro de autenticação ou de dados não melhora com nova tentativa
+      this.o.onReport?.(report);
       return report;
     }
     if (this.again) { this.again = false; return this.run(); } // pediram outra rodada durante esta

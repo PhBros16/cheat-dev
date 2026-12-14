@@ -236,6 +236,27 @@ function device(server: Server, userId = "u1", opts: Partial<ConstructorParamete
   ok("sair com 'limpar este aparelho' apaga os dados sincronizados daqui", A3.storage.getItem(HUB) === null && A3.engine.getState().status === "disabled");
 }
 
+{ // hold/release, discardLocal e onReport (usados pelo diálogo do primeiro login)
+  const s = new Server(); s.rows.set(HUB, { key: HUB, value: hub({ remoto: D1 }), version: 1, updated_at: new Date(T).toISOString() });
+  const reports: boolean[] = []; const A = device(s, "u1", { onReport: (r: { ok: boolean }) => reports.push(r.ok) });
+  A.solve("local", D2);
+  A.engine.hold();
+  const r = await A.engine.flush();
+  ok("hold(): nada é lido nem enviado enquanto a pessoa decide", r.skipped === "blocked" && s.pulls === 0 && s.pushes.length === 0 && A.engine.getState().status === "blocked");
+  A.engine.notifyLocalChange(); await A.clock.advance(5000);
+  ok("hold(): mudanças locais também não disparam sincronização", s.pulls === 0);
+  A.engine.discardLocal(); A.engine.release();
+  ok("discardLocal(): apaga o que é sincronizável aqui, avisa a interface e libera", A.storage.getItem(HUB) === null && A.changed.flat().includes(HUB) && A.engine.getState().status === "idle");
+  await A.engine.flush();
+  ok("depois de descartar, o aparelho recebe só o que há na conta (e nada foi enviado)", Object.keys(A.hub().solved).join() === "remoto" && s.pushes.length === 0);
+  ok("onReport é chamado ao fim de cada rodada", reports.length >= 1 && reports.every(Boolean));
+  const B = device(s, "u1"); B.solve("outro", D3); B.engine.hold(); B.engine.release(); const rb = await B.engine.flush();
+  ok("release() sem descartar junta tudo (importar)", rb.ok && Object.keys(B.hub().solved).sort().join() === "outro,remoto" && Object.keys((s.rows.get(HUB)!.value as Hub).solved).sort().join() === "outro,remoto");
+  const s2 = new Server(), C = device(s2); s2.failPull = [new TypeError("Failed to fetch")]; const failed: boolean[] = []; 
+  const eng = new SyncEngine({ storage: C.storage, remote: s2, now: () => T, setTimer: C.clock.set, clearTimer: C.clock.clear, isOnline: () => true, onReport: (x) => failed.push(x.ok) }); eng.bind("u1"); await eng.flush();
+  ok("onReport também é chamado quando a rodada falha", failed.length === 1 && failed[0] === false);
+}
+
 { // versão do formato e armazenamento cheio
   const s = new Server(); s.rows.set(HUB, { key: HUB, value: hub({ novo: D1 }), version: SYNC_FORMAT + 1, updated_at: new Date(T).toISOString() });
   const A = device(s); A.solve("a", D1); const antes = A.storage.getItem(HUB); const r = await A.engine.flush();

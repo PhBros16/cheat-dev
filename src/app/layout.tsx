@@ -4,6 +4,8 @@ import TopBar from "@/components/TopBar";
 import Sidebar from "@/components/Sidebar";
 import SidebarShell from "@/components/SidebarShell";
 import PwaRegister from "@/components/PwaRegister";
+import AccountProvider from "@/components/account/AccountProvider";
+import AccountOverlays from "@/components/account/AccountOverlays";
 
 export const metadata: Metadata = {
   title: {
@@ -67,13 +69,16 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="antialiased" suppressHydrationWarning>
-        <TopBar />
-        <div className="mx-auto flex max-w-[1400px]">
-          <SidebarShell>
-            <Sidebar />
-          </SidebarShell>
-          <main className="min-w-0 flex-1">{children}</main>
-        </div>
+        <AccountProvider>
+          <TopBar />
+          <AccountOverlays />
+          <div className="mx-auto flex max-w-[1400px]">
+            <SidebarShell>
+              <Sidebar />
+            </SidebarShell>
+            <main className="min-w-0 flex-1">{children}</main>
+          </div>
+        </AccountProvider>
         <PwaRegister />
       </body>
     </html>
